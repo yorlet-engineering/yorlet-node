@@ -7055,6 +7055,10 @@ export type ApplicationSessionsCreateResponse = {
 export type ApplicationsAcceptParams = {
   /** The identifier of the object. */
   id: string;
+  /** The IDs of the customers whose applicants must pay a deposit. */
+  deposits?: string[];
+  /** The IDs of the customers whose applicants must provide a guarantor. */
+  guarantors?: string[];
 };
 export type ApplicationsAcceptResponse = Application;
 
@@ -7062,6 +7066,16 @@ export type ApplicationsAcceptResponse = Application;
 export type ApplicationsCancelParams = {
   /** The identifier of the object. */
   id: string;
+  /** The reason for canceling the application. */
+  cancel_reason?: string;
+  /** The description of the reason for canceling the application. */
+  cancel_reason_description?: string;
+  /** The behavior for the advance rent. */
+  advance_rent_behavior?: "none" | "refund";
+  /** The behavior for the deposit. */
+  deposit_behavior?: "none" | "refund";
+  /** The behavior for the holding fee. */
+  holding_fee_behavior?: "recognize_revenue" | "refund";
 };
 export type ApplicationsCancelResponse = Application;
 
@@ -7883,6 +7897,8 @@ export type ApplicationsMarkApplicantPaidParams = {
   id: string;
   /** The identifier of the applicant. */
   applicantId: string;
+  /** The type of payment to mark as paid. */
+  payment_type: "advance_rent" | "deposit" | "holding_fee";
 };
 export type ApplicationsMarkApplicantPaidResponse = {
   /** Unique identifier for the object. */
@@ -7995,6 +8011,10 @@ export type ApplicationsMarkApplicantPaidResponse = {
 export type ApplicationsProgressParams = {
   /** The identifier of the object. */
   id: string;
+  /** Whether to email applicants who have an outstanding action on the step the application progresses to. Only applies when progressing past a waitpoint. Defaults to `true`. */
+  send_email?: boolean;
+  /** Whether to skip the current step. */
+  skip_current_step?: boolean;
 };
 export type ApplicationsProgressResponse = Application;
 
@@ -13843,6 +13863,10 @@ export type OwnerPayoutsMarkFailedResponse = OwnerPayout;
 export type OwnerPayoutsMarkPaidParams = {
   /** The identifier of the object. */
   id: string;
+  /** The time at which the payout was paid. */
+  paid_at?: number;
+  /** Whether to send the owner a payout receipt. */
+  send_receipt?: boolean;
 };
 export type OwnerPayoutsMarkPaidResponse = OwnerPayout;
 
@@ -15297,6 +15321,8 @@ export type RenewalIntentsCancelResponse = RenewalIntent;
 export type RenewalIntentsCompleteParams = {
   /** The identifier of the object. */
   id: string;
+  /** For a rent increase, whether to schedule the new rent on the tenancy's subscription. Defaults to `false`. */
+  update_subscription?: boolean;
 };
 export type RenewalIntentsCompleteResponse = RenewalIntent;
 
@@ -16803,6 +16829,8 @@ export type ThreadsUpdateResponse = Thread;
 export type TransactionsCancelParams = {
   /** The identifier of the object. */
   id: string;
+  /** The reason for cancelling the transaction. */
+  cancellation_reason?: string;
 };
 export type TransactionsCancelResponse = Transaction;
 
@@ -16915,6 +16943,8 @@ export type TransactionsRetrieveResponse = Transaction | DeletedObject;
 export type TransactionsTerminalHandoffParams = {
   /** The identifier of the object. */
   id: string;
+  /** The ID of the terminal reader to hand off the transaction to. */
+  reader: string;
 };
 export type TransactionsTerminalHandoffResponse = Transaction;
 
@@ -17058,6 +17088,10 @@ export type TransfersReversalsUpdateResponse = TransferReversal;
 export type TransfersUpdateParams = {
   /** The identifier of the object. */
   id: string;
+  /** An arbitrary string attached to the object. Often useful for displaying to users. */
+  description?: string;
+  /** Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format. */
+  metadata?: Record<string, string> | null;
 };
 export type TransfersUpdateResponse = Transfer;
 
