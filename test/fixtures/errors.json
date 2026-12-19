@@ -1,0 +1,109 @@
+[
+  {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Missing name.",
+        "path": "name",
+        "type": "invalid_request"
+      }
+    },
+    "error": "InvalidRequestError"
+  },
+  {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Bad request.",
+        "type": "bad_request"
+      }
+    },
+    "error": "InvalidRequestError"
+  },
+  {
+    "status": 401,
+    "body": {
+      "error": {
+        "message": "Invalid API key.",
+        "type": "unauthorized"
+      }
+    },
+    "error": "AuthenticationError"
+  },
+  {
+    "status": 402,
+    "body": {
+      "error": {
+        "message": "The card was declined.",
+        "type": "payment_error"
+      }
+    },
+    "error": "PaymentError"
+  },
+  {
+    "status": 403,
+    "body": {
+      "error": {
+        "message": "Not allowed.",
+        "type": "forbidden"
+      }
+    },
+    "error": "PermissionError"
+  },
+  {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "resource_missing",
+        "message": "No such customer.",
+        "type": "not_found"
+      }
+    },
+    "error": "NotFoundError"
+  },
+  {
+    "status": 409,
+    "body": {
+      "error": {
+        "message": "Conflict.",
+        "type": "conflict"
+      }
+    },
+    "error": "ConflictError"
+  },
+  {
+    "status": 422,
+    "body": {
+      "error": {
+        "message": "Cannot process.",
+        "type": "unprocessable_entity"
+      }
+    },
+    "error": "InvalidRequestError"
+  },
+  {
+    "status": 429,
+    "body": {
+      "error": {
+        "message": "Slow down.",
+        "type": "rate_limit_exceeded"
+      }
+    },
+    "error": "RateLimitError"
+  },
+  {
+    "status": 500,
+    "body": {
+      "error": {
+        "message": "Oops.",
+        "type": "internal_server_error"
+      }
+    },
+    "error": "InternalServerError"
+  },
+  {
+    "status": 418,
+    "body": "teapot",
+    "error": "APIError"
+  }
+]

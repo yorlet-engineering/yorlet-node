@@ -1,0 +1,85 @@
+{
+  "secret": "whsec_yorletSdkConformanceSecret0123456789",
+  "payload": "{\"id\":\"evt_1a2b3c4d5e6f\",\"object\":\"event\",\"created\":1763500000,\"api_version\":\"2026-11-13\",\"type\":\"customer.created\",\"data\":{\"object\":{\"id\":\"cus_123\",\"object\":\"customer\",\"created\":1763500000,\"name\":\"Fixture\"},\"previous_attributes\":null},\"request\":{\"actor\":null,\"customer_portal\":false,\"from_dashboard\":false,\"id\":\"req_123\",\"idempotency_key\":null}}",
+  "cases": [
+    {
+      "name": "valid",
+      "now": 1763500000,
+      "header": "t=1763500000,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": true
+    },
+    {
+      "name": "valid within tolerance",
+      "now": 1763500299,
+      "header": "t=1763500000,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": true
+    },
+    {
+      "name": "one of several v1 signatures matches",
+      "now": 1763500000,
+      "header": "t=1763500000,v1=85271f42e1dc67ddf03a40f64e1684fcf029482f25ea5cfc4c6bdf5ff3003caf,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": true
+    },
+    {
+      "name": "an unknown scheme is ignored",
+      "now": 1763500000,
+      "header": "t=1763500000,v0=6ffbb59b2300aae63f272406069a9788598b792a944a07aba816edb039989a39,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": true
+    },
+    {
+      "name": "tampered payload",
+      "now": 1763500000,
+      "header": "t=1763500000,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "payload": "{\"id\":\"evt_1a2b3c4d5e6f\",\"object\":\"event\",\"created\":1763500000,\"api_version\":\"2026-11-13\",\"type\":\"customer.created\",\"data\":{\"object\":{\"id\":\"cus_123\",\"object\":\"customer\",\"created\":1763500000,\"name\":\"Tampered\"},\"previous_attributes\":null},\"request\":{\"actor\":null,\"customer_portal\":false,\"from_dashboard\":false,\"id\":\"req_123\",\"idempotency_key\":null}}",
+      "valid": false
+    },
+    {
+      "name": "wrong secret",
+      "now": 1763500000,
+      "header": "t=1763500000,v1=85271f42e1dc67ddf03a40f64e1684fcf029482f25ea5cfc4c6bdf5ff3003caf",
+      "valid": false
+    },
+    {
+      "name": "timestamp too old",
+      "now": 1763500301,
+      "header": "t=1763500000,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": false
+    },
+    {
+      "name": "timestamp too new",
+      "now": 1763499699,
+      "header": "t=1763500000,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": false
+    },
+    {
+      "name": "signature for another timestamp",
+      "now": 1763500000,
+      "header": "t=1763500000,v1=bb8f07341bbc9ad5d6531b85aec345c78ff77299625f31c619f81a3d95ae571c",
+      "valid": false
+    },
+    {
+      "name": "only an unknown scheme",
+      "now": 1763500000,
+      "header": "t=1763500000,v0=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": false
+    },
+    {
+      "name": "missing timestamp",
+      "now": 1763500000,
+      "header": "v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": false
+    },
+    {
+      "name": "non-numeric timestamp",
+      "now": 1763500000,
+      "header": "t=soon,v1=ee869ed407ee5d61f141cb6964a0885047e79c8d59dad361d35e24588df1d523",
+      "valid": false
+    },
+    {
+      "name": "missing header",
+      "now": 1763500000,
+      "header": null,
+      "valid": false
+    }
+  ]
+}
