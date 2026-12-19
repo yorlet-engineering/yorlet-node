@@ -1,0 +1,59 @@
+{
+  "name": "@yorlet/node",
+  "version": "0.1.0",
+  "description": "The Node.js library for the Yorlet API.",
+  "keywords": [
+    "yorlet",
+    "api",
+    "property",
+    "lettings",
+    "sdk"
+  ],
+  "homepage": "https://docs.yorlet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yorlet-engineering/yorlet-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yorlet-engineering/yorlet-node/issues"
+  },
+  "license": "MIT",
+  "author": "Yorlet",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "tsup",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  }
+}
