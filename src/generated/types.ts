@@ -6136,6 +6136,8 @@ export type PaymentSession = {
   object: "payment_session";
   /** The amount of the payment session, in the smallest currency unit. */
   amount: number;
+  /** The URL the customer is sent to if they leave the hosted page without paying. Any `{SESSION_ID}` in the URL is replaced with the payment session ID. */
+  cancel_url: string | null;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: string;
   /** The customer the payment session is for. */
@@ -6150,7 +6152,7 @@ export type PaymentSession = {
   payment_method_types: string[];
   /** The reporting type used to categorize this payment session. */
   reporting_type: string | null;
-  /** The URL to redirect to after the payment session is complete. */
+  /** The URL the customer is sent to after paying. Any `{SESSION_ID}` in the URL is replaced with the payment session ID. */
   return_url: string | null;
   /** The status of the payment session. */
   status: "paid" | "unpaid" | "canceled";
@@ -14834,6 +14836,8 @@ export type PaymentSessionsCancelResponse = PaymentSession;
 export type PaymentSessionsCreateParams = {
   /** The amount to charge. Should be a positive integer in the smallest currency unit (e.g. 100 for £1.00). */
   amount: number;
+  /** The URL to send the customer to if they leave the hosted page without paying. Include `{SESSION_ID}` to have it replaced with the payment session ID. */
+  cancel_url?: string;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: "gbp" | "eur" | "usd";
   /** The ID of the customer the transaction is for. */
@@ -14850,7 +14854,7 @@ export type PaymentSessionsCreateParams = {
   payment_method_types: ("autogiro" | "bacs_debit" | "card" | "card_present" | "bank_transfer" | "direct_transfer" | "gbp_credit_transfer" | "pay_by_bank" | "sepa_debit")[];
   /** The reporting type of the transaction. */
   reporting_type?: "advance_rent" | "charge" | "deposit" | "holding_fee" | "rent" | null;
-  /** The URL to redirect the user to after the transaction is complete. */
+  /** The URL to send the customer to after they pay. Include `{SESSION_ID}` to have it replaced with the payment session ID. */
   return_url?: string;
   /** Send the URL to the customer email address. */
   send_email?: boolean;

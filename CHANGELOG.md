@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 (2026-12-19)
+
+Pins API version `2026-11-13`.
+
+**Operations changed**
+- `POST /v1/payment_sessions` (payment_sessions_create)
+
+**Types changed**
+- `PaymentSession`
+
 ## 0.1.1 (2026-12-19)
 
 Pins API version `2026-11-13`.
