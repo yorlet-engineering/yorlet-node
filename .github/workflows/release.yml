@@ -1,16 +1,25 @@
 name: Release
 
-# Publishes to npm when a `v*` tag is pushed. The tag must match `version` in package.json. A prerelease version, such
-# as 0.2.0-beta.1, is published under the `next` dist-tag; anything else under `latest`. Publishing uses npm trusted
-# publishing (OIDC) for this repository and workflow, so no token is stored here.
+# Publishes to npm when a version that isn't on npm yet reaches main. The API repo's sync sets the version in each sync
+# PR that releases, and adds its entry to CHANGELOG.md; a sync that doesn't release leaves the version alone, so this
+# finds it published and stops. A prerelease version, such as 0.2.0-beta.1, is published under the `next` dist-tag;
+# anything else under `latest`. Publishing uses npm trusted publishing (OIDC) for this repository, workflow and
+# environment, so no token is stored here. It then tags the commit `v<version>` and creates a GitHub release from the
+# changelog entry. That step runs whenever the release is missing, so re-running a run that published but failed to
+# create the release finishes the job.
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
   id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -18,22 +27,71 @@ jobs:
     environment: npm
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+        with:
+          # The full history, to find the commit an already-published version came from.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: The tag matches package.json
-        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: bun install --frozen-lockfile
-      - run: bunx tsc --noEmit && bun test
-      - run: bun run build
-      - name: Publish
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          tag=latest
-          case "$version" in *-*) tag=next ;; esac
-          npm publish --provenance --access public --tag "$tag"
-      - run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)
+      - id: version
+        name: Is this version published and released yet?
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+            echo "$name@$version is already on npm."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            # Tag the commit it was published from: the one npm recorded, or else the one that set the version.
+            target=$(npm view "$name@$version" gitHead 2>/dev/null || true)
+            git cat-file -e "$target^{commit}" 2>/dev/null ||
+              target=$(git log -1 --format=%H -S"\"version\": \"$version\"" -- package.json)
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            target=$GITHUB_SHA
+          fi
+          echo "target=${target:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          # Checked on its own, so a run that published but failed to create the release can be re-run to finish.
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.publish == 'true'
+        uses: oven-sh/setup-bun@v2
+      - if: steps.version.outputs.publish == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.version.outputs.publish == 'true'
+        run: bunx tsc --noEmit && bun test
+      - if: steps.version.outputs.publish == 'true'
+        run: bun run build
+      - if: steps.version.outputs.publish == 'true'
+        name: The build loads in Node, as ESM and CommonJS
+        run: |
+          node -e "const { Yorlet } = require('./dist/index.cjs'); new Yorlet({ apiKey: 'k' })"
+          node --input-type=module -e "import Yorlet from '$PWD/dist/index.js'; new Yorlet({ apiKey: 'k' })"
+      - if: steps.version.outputs.publish == 'true'
+        name: Publish
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag=latest
+          case "$VERSION" in *-*) tag=next ;; esac
+          npm publish --provenance --access public --tag "$tag"
+      - if: steps.version.outputs.release == 'true'
+        name: Tag and create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TARGET: ${{ steps.version.outputs.target }}
+        run: |
+          # The release notes are this version's section of the changelog.
+          awk -v heading="## $VERSION " 'index($0, heading) == 1 { found = 1; next } /^## / && found { exit } found' \
+            CHANGELOG.md > /tmp/notes.md 2>/dev/null || true
+          [ -s /tmp/notes.md ] || echo "Version $VERSION." > /tmp/notes.md
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "v$VERSION" --target "$TARGET" --title "v$VERSION" --notes-file /tmp/notes.md "${prerelease[@]}"

@@ -1,6 +1,6 @@
 {
   "name": "@yorlet/node",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The Node.js library for the Yorlet API.",
   "keywords": [
     "yorlet",
